@@ -1,0 +1,36 @@
+AQROOT ?= ../acuity-root-dir
+OVXLIB_DIR ?= $(AQROOT)/ovxlib-package-dev/arm64
+
+include $(AQROOT)/makefile.linux.def
+
+OPENCV_CFLAGS ?= $(shell pkg-config --cflags opencv4 2>/dev/null)
+OPENCV_LIBS ?= $(shell pkg-config --libs opencv4 2>/dev/null)
+ifeq ($(OPENCV_LIBS),)
+OPENCV_LIBS := -lopencv_core -lopencv_imgproc -lopencv_imgcodecs -lopencv_highgui
+endif
+
+INCLUDE += -I$(VIVANTE_SDK_INC) -I$(VIVANTE_SDK_INC)/HAL -I$(AQROOT)/sdk/inc  -I./ -I$(OVXLIB_DIR)/include/utils -I$(OVXLIB_DIR)/include/client  -I$(OVXLIB_DIR)/include/ops -I$(OVXLIB_DIR)/include
+CFLAGS += $(INCLUDE) $(OPENCV_CFLAGS)
+LIBS += -L$(VIVANTE_SDK_LIB) -l OpenVX -l OpenVXU -l CLC -l VSC -lGAL
+LIBS += -L$(OVXLIB_DIR)/lib -l ovxlib
+LIBS += $(OPENCV_LIBS)
+LIBS += -L$(LIB_DIR) -lm
+
+#############################################################################
+# Macros.
+PROGRAM = 1
+TARGET_NAME = yolov4tinyuint8
+C_SOURCE = ${wildcard *.c}
+CPP_SOURCE = ${wildcard *.cpp}
+#############################################################################
+# Objects.
+OBJECTS =  ${patsubst %.c, $(OBJ_DIR)/%.o, $(C_SOURCE)} ${patsubst %.cpp, $(OBJ_DIR)/%.o, $(CPP_SOURCE)}
+SRC_CXX = $(CPP_SOURCE)
+
+# installation directory
+INSTALL_DIR := ./
+
+################################################################################
+# Include the common makefile.
+
+include $(AQROOT)/common.target
